@@ -1,0 +1,562 @@
+{#
+
+{% extends "base.html" %}
+{% block title %}My Circles - Friend Directory{% endblock %}
+{% block content %}
+
+<div class="container py-4 py-lg-5">
+
+    <!-- ========================= -->
+    <!-- HEADER -->
+    <!-- ========================= -->
+
+    <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3 mb-5">
+
+        <div>
+            <h1 class="fw-bold mb-1 display-6">
+                My Circle
+            </h1>
+
+            <p class="text-secondary mb-0">
+                Manage birthdays, automate wishes, and stay connected with friends.
+            </p>
+        </div>
+
+       {% if current_user.is_authenticated %}
+         <a href="{{ url_for('add_friend') }}"
+           class="btn btn-primary rounded-pill px-4 py-2 shadow-sm">
+            <i class="bi bi-person-plus-fill me-2"></i>
+            Add Friend
+        </a>
+       {% endif %}
+
+    </div>
+
+    <!-- Flash Messages -->
+    {% include 'flash-msg.html' %}
+
+    <!-- ========================= -->
+    <!-- TODAY BIRTHDAY HERO -->
+    <!-- ========================= -->
+
+    {% if todays_birthdays %}
+
+    <div class="card border-0 rounded-4 shadow-lg overflow-hidden mb-5 bg-gradient bg-primary text-white">
+
+        <div class="card-body p-4 p-lg-5">
+
+            <div class="row align-items-center gy-4">
+
+                <!-- Left -->
+                <div class="col-lg-8">
+
+                    <span class="badge bg-white text-danger rounded-pill px-3 py-2 mb-3 fw-semibold">
+                        <i class="bi bi-cake2-fill me-1"></i>
+                        Today's Birthdays
+                    </span>
+
+                    <h2 class="fw-bold mb-3">
+                        Celebrate them today 🎉
+                    </h2>
+
+                    <p class="lead opacity-90 mb-0">
+
+                        {% for friend in todays_birthdays %}
+                            <strong>{{ friend.name }}</strong>{{ ", " if not loop.last else "" }}
+                        {% endfor %}
+
+                        {{ "is" if todays_birthdays|length == 1 else "are" }}
+                        celebrating today. Automated birthday wishes are active.
+
+                    </p>
+
+                </div>
+
+                <!-- Right -->
+                <div class="col-lg-4 text-lg-end">
+
+                    <div class="d-flex flex-wrap justify-content-lg-end gap-2">
+
+                        <span class="badge bg-success rounded-pill px-3 py-2">
+                            <i class="bi bi-envelope-check-fill me-1"></i>
+                            Email Active
+                        </span>
+
+                        <span class="badge bg-dark rounded-pill px-3 py-2">
+                            <i class="bi bi-whatsapp me-1"></i>
+                            WhatsApp Ready
+                        </span>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    {% endif %}
+
+    <!-- ========================= -->
+    <!-- SECTION TITLE -->
+    <!-- ========================= -->
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+
+        <h3 class="fw-bold mb-0">
+            Friends Directory
+        </h3>
+
+        <span class="badge bg-dark border border-secondary px-3 py-2">
+            {{ friends|length }} Friends
+        </span>
+
+    </div>
+
+    <!-- ========================= -->
+    <!-- FRIENDS GRID -->
+    <!-- ========================= -->
+
+    <div class="row g-4">
+
+        {% for friend in friends %}
+
+        <div class="col-12 col-sm-6 col-xl-4">
+
+            <div class="card border-0 shadow-sm rounded-4 h-100 friend-card">
+
+                <div class="card-body p-4 d-flex flex-column">
+
+                    <!-- Top -->
+                    <div class="d-flex align-items-start gap-3">
+
+                        <!-- Avatar -->
+                        <div class="flex-shrink-0">
+
+                            {% if friend.profile_pix %}
+
+                            <img
+                                src="{{url_for('static', filename='images/uploads/'+friend.profile_pix)}}"
+                                alt="{{ friend.name }}"
+                                class="rounded-circle object-fit-cover border border-2 border-light shadow-sm"
+                                style="width: 72px; height: 72px; object-fit: cover;"
+                            >
+
+                            {% else %}
+
+                            <div
+                                class="rounded-circle bg-primary text-white
+                                       d-flex align-items-center justify-content-center fw-bold shadow-sm"
+                                style="width: 72px; height: 72px; font-size: 1.5rem;"
+                            >
+                                {{ friend.name[0] | upper }}
+                            </div>
+
+                            {% endif %}
+
+                        </div>
+
+                        <!-- Info -->
+                        <div class="flex-grow-1 min-w-0">
+
+                            <h5 class="fw-bold mb-1 text-truncate">
+                                {{ friend.name }}
+                            </h5>
+
+                            <p class="text-secondary small mb-2 text-truncate">
+                                {{ friend.job_title or 'Friend' }}
+                            </p>
+
+                            <!-- Channels -->
+                            <div class="d-flex flex-wrap gap-2 small">
+
+                                <span class="text-primary">
+                                    <i class="bi bi-envelope-fill"></i>
+                                </span>
+
+                                <span class="text-success">
+                                    <i class="bi bi-chat-left-text-fill"></i>
+                                </span>
+
+                                <span class="text-success">
+                                    <i class="bi bi-whatsapp"></i>
+                                </span>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <!-- Divider -->
+                    <hr class="my-4">
+
+                    <!-- Bottom -->
+                    <div class="d-flex justify-content-between align-items-end mt-auto gap-3">
+
+                        <!-- DOB -->
+                        <div class="min-w-0">
+
+                            <div class="text-secondary small mb-1">
+                                Birthday
+                            </div>
+
+                            <div class="fw-semibold small text-truncate">
+                                <i class="bi bi-calendar3 me-1"></i>
+
+                                {{ friend.dob.strftime('%b %d, %Y') }}
+                            </div>
+
+                        </div>
+
+                        <!-- Status -->
+                        <div class="text-end">
+
+                            {% if friend.is_today %}
+
+                            <span class="badge bg-danger rounded-pill px-3 py-2">
+                                🎉 Today
+                            </span>
+
+                            {% elif friend.days_until == 0 %}
+
+                            <span class="badge bg-danger rounded-pill px-3 py-2">
+                                🎉 Today
+                            </span>
+
+                            {% elif friend.is_upcoming %}
+
+                            <span class="badge bg-primary rounded-pill px-3 py-2">
+                                In {{ friend.days_until }} days
+                            </span>
+
+                            {% else %}
+
+                            <span class="badge bg-secondary rounded-pill px-3 py-2">
+                                {{ friend.days_ago }} days ago
+                            </span>
+
+                            {% endif %}
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        {% else %}
+
+        <!-- EMPTY STATE -->
+
+        <div class="col-12">
+
+            <div class="card border-0 shadow-sm rounded-4 text-center py-5">
+
+                <div class="card-body">
+
+                    <div class="display-1 text-secondary mb-3">
+                        <i class="bi bi-people"></i>
+                    </div>
+
+                    <h3 class="fw-bold mb-3">
+                        No Friends Added Yet
+                    </h3>
+
+                    <p class="text-secondary mb-4">
+                        Start building your birthday automation directory.
+                    </p>
+
+                    <a href="{{ url_for('add_friend') }}"
+                       class="btn btn-primary rounded-pill px-4">
+                        <i class="bi bi-person-plus-fill me-2"></i>
+                        Add First Friend
+                    </a>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+</div>
+
+{% endblock %}
+
+#}
+
+{% extends "base.html" %}
+{% block title %}My Circles - Friend Directory{% endblock %}
+
+{% block content %}
+<style>
+    /* Modern UI/UX Enhancements */
+    .hero-gradient {
+        background: linear-gradient(135deg, #4F46E5 0%, #7C3AED 100%);
+        position: relative;
+        z-index: 1;
+    }
+    .hero-gradient::before {
+        content: '';
+        position: absolute;
+        top: 0; right: 0; bottom: 0; left: 0;
+        background: url('data:image/svg+xml,<svg width="20" height="20" xmlns="http://www.w3.org/2000/svg"><circle cx="2" cy="2" r="1" fill="rgba(255,255,255,0.1)"/></svg>');
+        z-index: -1;
+        opacity: 0.5;
+    }
+    .glass-panel {
+        background: rgba(255, 255, 255, 0.1);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+    .friend-card {
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+        border: 1px solid rgba(0,0,0,0.05) !important;
+    }
+    .friend-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 1rem 3rem rgba(0,0,0,0.1) !important;
+    }
+    .icon-box {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 32px;
+        height: 32px;
+        border-radius: 8px;
+    }
+</style>
+
+<div class="container py-4 py-lg-5">
+
+    <!-- Flash Messages -->
+    {% include 'flash-msg.html' %}
+
+    <!-- ========================= -->
+    <!-- MODERN DASHBOARD HERO -->
+    <!-- ========================= -->
+    <div class="hero-gradient rounded-4 shadow-lg overflow-hidden mb-5 text-white p-4 p-lg-5">
+        <div class="row align-items-center gy-4">
+            
+            <!-- Hero Content -->
+            <div class="col-lg-7">
+                <span class="badge glass-panel text-white rounded-pill px-3 py-2 mb-3 fw-semibold letter-spacing-1">
+                    <i class="bi bi-robot me-1"></i> Automation Hub Active
+                </span>
+                <h1 class="fw-bold mb-3 display-5">
+                    Your Automated <br/> Birthday Directory
+                </h1>
+                <p class="lead opacity-75 mb-4 pe-lg-5">
+                    Never miss a special day again. Add your friends, and we'll automatically deliver personalized birthday wishes via their preferred channels.
+                </p>
+                
+                {% if current_user.is_authenticated %}
+                <div class="d-flex flex-wrap gap-3">
+                    <a href="{{ url_for('add_friend') }}" class="btn btn-light rounded-pill px-4 py-2 fw-bold shadow-sm">
+                        <i class="bi bi-person-plus-fill me-2 text-primary"></i> Add New Friend
+                    </a>
+                    <a href="#" class="btn glass-panel text-white rounded-pill px-4 py-2 fw-semibold transition-all">
+                        <i class="bi bi-gear-fill me-2"></i> Settings
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Integrations & Stats Panel -->
+            <div class="col-lg-5">
+                <div class="glass-panel rounded-4 p-4 shadow-sm">
+                    <h5 class="fw-bold mb-3 opacity-90"><i class="bi bi-broadcast me-2"></i> Active Channels</h5>
+                    <div class="d-flex flex-column gap-2 mb-4">
+                        <div class="d-flex align-items-center justify-content-between">
+                            <span><i class="bi bi-whatsapp text-success fs-5 me-2"></i> WhatsApp</span>
+                            <span class="badge bg-success rounded-pill">Connected</span>
+                        </div>
+                        <div class="d-flex align-items-center justify-content-between">
+                            <span><i class="bi bi-envelope-fill text-danger fs-5 me-2"></i> Email</span>
+                            <span class="badge bg-success rounded-pill">Connected</span>
+                        </div>
+                        <div class="d-flex align-items-center justify-content-between">
+                            <span><i class="bi bi-chat-dots-fill text-info fs-5 me-2"></i> SMS / Text</span>
+                            <span class="badge bg-success rounded-pill">Connected</span>
+                        </div>
+                    </div>
+                    
+                    <div class="row g-2 text-center border-top border-light pt-3 mt-2 opacity-75">
+                        <div class="col-6">
+                            <div class="fs-4 fw-bold">{{ friends|length }}</div>
+                            <div class="small">Total Friends</div>
+                        </div>
+                        <div class="col-6 border-start border-light">
+                            <div class="fs-4 fw-bold">{{ todays_birthdays|length }}</div>
+                            <div class="small">Birthdays Today</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- ========================= -->
+    <!-- TODAY'S BIRTHDAY ALERT -->
+    <!-- ========================= -->
+    {% if todays_birthdays %}
+    <div class="alert alert-warning border-0 rounded-4 shadow-sm d-flex flex-column flex-md-row align-items-md-center justify-content-between p-4 mb-5" role="alert" style="background-color: #FFF8E1;">
+        <div class="d-flex align-items-center gap-3 mb-3 mb-md-0">
+            <div class="bg-warning text-dark rounded-circle d-flex align-items-center justify-content-center shadow-sm" style="width: 48px; height: 48px; font-size: 1.5rem;">
+                🎉
+            </div>
+            <div>
+                <h5 class="fw-bold text-dark mb-1">Today's Celebrations!</h5>
+                <p class="text-dark opacity-75 mb-0 small">
+                    {% for friend in todays_birthdays %}
+                        <strong>{{ friend.name }}</strong>{{ ", " if not loop.last else "" }}
+                    {% endfor %}
+                    {{ "is" if todays_birthdays|length == 1 else "are" }} celebrating today. Automations are firing!
+                </p>
+            </div>
+        </div>
+        <div class="text-md-end">
+            <span class="badge bg-dark text-warning rounded-pill px-3 py-2 shadow-sm">
+                <i class="bi bi-rocket-takeoff-fill me-1"></i> Wishes Sent Automatically
+            </span>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- ========================= -->
+    <!-- SECTION TITLE & FILTER -->
+    <!-- ========================= -->
+    <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3 mb-4">
+        <h3 class="fw-bold mb-0 text-dark">
+            <i class="bi bi-people-fill me-2 text-primary"></i> Friends Directory
+        </h3>
+        
+        <!-- Optional: Add a subtle search or filter UI hint here to make it functional -->
+        <div class="input-group" style="max-width: 300px;">
+            <span class="input-group-text bg-white border-end-0 rounded-start-pill"><i class="bi bi-search text-secondary"></i></span>
+            <input type="text" class="form-control border-start-0 rounded-end-pill shadow-none" placeholder="Search friends...">
+        </div>
+    </div>
+
+    <!-- ========================= -->
+    <!-- FRIENDS GRID -->
+    <!-- ========================= -->
+    <div class="row g-4">
+        {% for friend in friends %}
+        <div class="col-12 col-md-6 col-xl-4">
+            <div class="card border-0 shadow-sm rounded-4 h-100 friend-card bg-white position-relative">
+                
+                <!-- Card Action Dots (Functional UX) -->
+                <div class="position-absolute top-0 end-0 p-3">
+                    <button class="btn btn-sm btn-light rounded-circle shadow-none text-secondary" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                        <i class="bi bi-three-dots-vertical"></i>
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end shadow border-0 rounded-3">
+                        <li><a class="dropdown-item small" href="#"><i class="bi bi-pencil-square me-2"></i>Edit Profile</a></li>
+                        <li><a class="dropdown-item small" href="#"><i class="bi bi-pause-circle me-2"></i>Pause Automation</a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item small text-danger" href="#"><i class="bi bi-trash me-2"></i>Remove</a></li>
+                    </ul>
+                </div>
+
+                <div class="card-body p-4 d-flex flex-column">
+                    <!-- Top: Avatar & Info -->
+                    <div class="d-flex align-items-center gap-3 mb-3">
+                        <div class="flex-shrink-0">
+                            {% if friend.profile_pix %}
+                            <img src="{{url_for('static', filename='images/uploads/'+friend.profile_pix)}}" 
+                                 alt="{{ friend.name }}" 
+                                 class="rounded-circle object-fit-cover border border-2 border-primary shadow-sm" 
+                                 style="width: 64px; height: 64px;">
+                            {% else %}
+                            <div class="rounded-circle bg-primary bg-gradient text-white d-flex align-items-center justify-content-center fw-bold shadow-sm" 
+                                 style="width: 64px; height: 64px; font-size: 1.5rem;">
+                                {{ friend.name[0] | upper }}
+                            </div>
+                            {% endif %}
+                        </div>
+                        <div class="flex-grow-1 min-w-0 pe-4">
+                            <h5 class="fw-bold mb-0 text-truncate text-dark">{{ friend.name }}</h5>
+                            <p class="text-secondary small mb-2 text-truncate">{{ friend.job_title or 'Friend' }}</p>
+                            
+                            <!-- Configured Channels -->
+                            <div class="d-flex gap-1">
+                                <span class="icon-box bg-light text-danger" title="Email Configured">
+                                    <i class="bi bi-envelope-fill"></i>
+                                </span>
+                                <span class="icon-box bg-light text-success" title="WhatsApp Configured">
+                                    <i class="bi bi-whatsapp"></i>
+                                </span>
+                                <span class="icon-box bg-light text-info" title="SMS Configured">
+                                    <i class="bi bi-chat-dots-fill"></i>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Bottom: Birthday Info -->
+                    <div class="mt-auto pt-3 border-top d-flex justify-content-between align-items-center">
+                        <div class="min-w-0">
+                            <div class="text-secondary small mb-1">Birthday</div>
+                            <div class="fw-semibold small text-dark">
+                                <i class="bi bi-calendar-event text-primary me-1"></i> {{ friend.dob.strftime('%b %d, %Y') }}
+                            </div>
+                        </div>
+                        <div class="text-end flex-shrink-0">
+                            {% if friend.is_today or friend.days_until == 0 %}
+                                <span class="badge bg-danger bg-gradient rounded-pill px-3 py-2 shadow-sm animation-pulse">
+                                    <i class="bi bi-stars me-1"></i> Today
+                                </span>
+                            {% elif friend.is_upcoming %}
+                                <span class="badge bg-primary bg-gradient rounded-pill px-3 py-2">
+                                    In {{ friend.days_until }} days
+                                </span>
+                            {% else %}
+                                <span class="badge bg-light text-secondary border rounded-pill px-3 py-2">
+                                    {{ friend.days_ago }} days ago
+                                </span>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        {% else %}
+
+        <!-- ========================= -->
+        <!-- ENHANCED EMPTY STATE -->
+        <!-- ========================= -->
+        <div class="col-12">
+            <div class="card border border-dashed shadow-sm rounded-4 text-center py-5 bg-light">
+                <div class="card-body py-5">
+                    <div class="d-inline-flex align-items-center justify-content-center bg-white text-primary rounded-circle shadow-sm mb-4" style="width: 80px; height: 80px; font-size: 2.5rem;">
+                        <i class="bi bi-person-heart"></i>
+                    </div>
+                    <h3 class="fw-bold text-dark mb-3">Your directory is empty</h3>
+                    <p class="text-secondary mb-4 mx-auto" style="max-width: 400px;">
+                        Start building your automated birthday directory. Add friends to schedule their first automatic birthday wish via WhatsApp, Email, or SMS!
+                    </p>
+                    <a href="{{ url_for('add_friend') }}" class="btn btn-primary btn-lg rounded-pill px-5 shadow-sm fw-semibold">
+                        <i class="bi bi-person-plus-fill me-2"></i> Add First Friend
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        {% endfor %}
+    </div>
+
+</div>
+{% endblock %}

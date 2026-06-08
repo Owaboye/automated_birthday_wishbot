@@ -1,0 +1,245 @@
+{% extends "base.html" %} {% block title %} Friend List {% endblock %} {% block
+content %}
+<div class="container">
+  <div class="row">
+    <div class="col-sm-12 mb-3 mb-sm-0 mx-auto">
+
+      <div class="card">
+        <div class="card-header">
+             <!-- Header -->
+            <div class="card-header bg-white border-0 p-4">
+              <div
+                class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3"
+              >
+                <div>
+                  <h4 class="fw-bold mb-1">Friends Directory</h4>
+
+                  <p class="text-secondary mb-0">
+                    Manage birthdays and automation activities.
+                  </p>
+                </div>
+
+                <!-- Search -->
+                <div class="w-100 w-lg-auto">
+                  <form>
+                    <div class="input-group">
+                      <span class="input-group-text bg-light border-0">
+                        <i class="bi bi-search text-secondary"></i>
+                      </span>
+
+                      <input
+                        type="text"
+                        class="form-control border-0 bg-light"
+                        placeholder="Search friends..."
+                      />
+                    </div>
+                  </form>
+                </div>
+              </div>
+            </div>
+        </div>
+        <div class="card-body">
+          <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+           
+
+            <!-- Table -->
+            <div class="table-responsive">
+              <table class="table align-middle mb-0">
+                <thead class="bg-light">
+                  <tr>
+                    <th class="ps-4 py-3 text-secondary fw-semibold border-0">
+                      Friend
+                    </th>
+
+                    <th class="py-3 text-secondary fw-semibold border-0">
+                      Contact
+                    </th>
+
+                    <th class="py-3 text-secondary fw-semibold border-0">
+                      Profession
+                    </th>
+
+                    <th class="py-3 text-secondary fw-semibold border-0">
+                      Birthday
+                    </th>
+
+                    <th class="py-3 text-secondary fw-semibold border-0">
+                      Status
+                    </th>
+
+                    <th
+                      class="text-end pe-4 py-3 text-secondary fw-semibold border-0"
+                    >
+                      Actions
+                    </th>
+                  </tr>
+                </thead>
+
+                <tbody>
+                  {% for friend in friend_list %}
+
+                  <tr class="border-top">
+                    <!-- Profile -->
+                    <td class="ps-4 py-3">
+                      <div class="d-flex align-items-center gap-3">
+                        <!-- Avatar -->
+                        <div class="flex-shrink-0">
+                          {% if friend.profile_pix %}
+
+                          <img
+                            src="{{ url_for('static', filename='images/uploads/' + friend.profile_pix) }}"
+                            alt="{{ friend.name }}"
+                            class="rounded-circle shadow-sm border"
+                            style="width: 56px; height: 56px; object-fit: cover"
+                          />
+
+                          {% else %}
+
+                          <div
+                            class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center fw-bold"
+                            style="width: 56px; height: 56px"
+                          >
+                            {{ friend.name[0] | upper }}
+                          </div>
+
+                          {% endif %}
+                        </div>
+
+                        <!-- Name -->
+                        <div class="min-w-0">
+                          <h6 class="fw-bold mb-0 text-truncate">
+                            {{ friend.name }}
+                          </h6>
+
+                          <small class="text-secondary"> Friend Profile </small>
+                        </div>
+                      </div>
+                    </td>
+
+                    <!-- Email -->
+                    <td class="py-3">
+                      <div class="text-truncate" style="max-width: 220px">
+                        {{ friend.email }}
+                      </div>
+                    </td>
+
+                    <!-- Job -->
+                    <td class="py-3">
+                      <span
+                        class="badge bg-light text-dark border px-3 py-2 rounded-pill"
+                      >
+                        {{ friend.job_title or 'Not specified' }}
+                      </span>
+                    </td>
+
+                    <!-- DOB -->
+                    <td class="py-3">
+                      <div class="fw-medium">
+                        {{ friend.dob.strftime('%b %d, %Y') if friend.dob else
+                        'N/A' }}
+                      </div>
+                    </td>
+
+                    <!-- Birthday Status -->
+                    <td class="py-3">
+                      {% if friend.is_today %}
+
+                      <span class="badge bg-danger rounded-pill px-3 py-2">
+                        🎉 Today
+                      </span>
+
+                      {% elif friend.days_until == 0 %}
+
+                      <span class="badge bg-danger rounded-pill px-3 py-2">
+                        🎉 Today
+                      </span>
+
+                      {% elif friend.is_upcoming %}
+
+                      <span class="badge bg-primary rounded-pill px-3 py-2">
+                        In {{ friend.days_until }} days
+                      </span>
+
+                      {% else %}
+
+                      <span class="badge bg-secondary rounded-pill px-3 py-2">
+                        {{ friend.days_ago }} days ago
+                      </span>
+
+                      {% endif %}
+                    </td>
+
+                    <!-- Actions -->
+                    <td class="text-end pe-4 py-3">
+                      <div class="dropdown">
+                        <button
+                          class="btn btn-light btn-sm rounded-circle"
+                          type="button"
+                          data-bs-toggle="dropdown"
+                        >
+                          <i class="bi bi-three-dots"></i>
+                        </button>
+
+                        <ul
+                          class="dropdown-menu dropdown-menu-end shadow border-0 rounded-3"
+                        >
+                          <li>
+                            <a class="dropdown-item" href="#">
+                              <i class="bi bi-eye me-2"></i>
+                              View
+                            </a>
+                          </li>
+
+                          <li>
+                            <a class="dropdown-item" href="/edit_friend/{{ friend.id }}">
+                              <i class="bi bi-pencil-square me-2"></i>
+                              Edit
+                            </a>
+                          </li>
+
+                          <li>
+                            <hr class="dropdown-divider" />
+                          </li>
+
+                          <li>
+                            <a class="dropdown-item text-danger" href="/delete_friend/{{ friend.id }}">
+                              <i class="bi bi-trash me-2"></i>
+                              Delete
+                            </a>
+                          </li>
+                        </ul>
+                      </div>
+                    </td>
+                  </tr>
+
+                  {% else %}
+
+                  <!-- Empty State -->
+
+                  <tr>
+                    <td colspan="6" class="text-center py-5">
+                      <div class="display-1 text-secondary mb-3">
+                        <i class="bi bi-people"></i>
+                      </div>
+
+                      <h4 class="fw-bold">No Friends Found</h4>
+
+                      <p class="text-secondary">
+                        Start building your birthday directory.
+                      </p>
+                    </td>
+                  </tr>
+
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          </div>
+         
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock %}
