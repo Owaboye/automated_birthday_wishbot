@@ -5,7 +5,8 @@ from datetime import datetime, date
 from flask_login import LoginManager, login_user, login_required, logout_user, current_user
 import os
 from flask_migrate import Migrate
-from werkzeug.security import check_password_hash, generate_password_hash 
+from werkzeug.security import check_password_hash, generate_password_hash
+from datetime import date
 
 app = Flask(__name__)
 
@@ -39,7 +40,41 @@ def load_user(user_id):
 @app.route('/dashboard')
 @login_required
 def dashboard():
-    return render_template('admin.html')
+    today = date.today()
+
+    if current_user.role == 'admin':
+        total_users = User.query.count()
+        total_tracked_friends = FriendList.query.count()
+
+        # System-wide birthdays today
+        birthdays_today = [friend for friend in FriendList.query.all() if friend.is_today ]
+
+        recent_additions = FriendList.query.order_by(FriendList.created_at.desc()).limit(10).all()
+
+        return render_template('admin/dashboard.html', 
+                               role='admin',
+                               stat_1=total_users, stat_1_label="Total Registered Users",
+                               stat_2=total_tracked_friends, stat_2_label="Total Tracked Friends System-wide",
+                               stat_3=len(birthdays_today), stat_3_label="Birthdays Today (Global)",
+                               recent_items=recent_additions)
+    else:
+        # Guest metrics: Isolated to current user's data
+        user_friends = current_user.friends  # Using your backref
+        
+        total_friends = len(user_friends)
+        birthdays_today = [friend for friend in user_friends if friend.is_today]
+        upcoming_birthdays = [friend for friend in user_friends if friend.is_upcoming]
+        
+        # Sort upcoming friends by closest birthday
+        upcoming_birthdays.sort(key=lambda x: x.days_until)
+        
+        return render_template('admin/dashboard.html', 
+                               role='guest',
+                               stat_1=total_friends, stat_1_label="My Tracked Friends",
+                               stat_2=len(birthdays_today), stat_2_label="Birthdays Today",
+                               stat_3=len(upcoming_birthdays), stat_3_label="Upcoming Birthdays",
+                               recent_items=upcoming_birthdays[:5]) # Show next 5 upcoming
+        
 
 @app.route('/')
 def home():
@@ -153,7 +188,11 @@ def logout():
 @app.route('/friend_list')
 @login_required
 def friend_list():
-    friend_list = FriendList.query.all()
+    user = current_user
+    if user.role == 'admin':
+        friend_list = FriendList.query.all()
+    else:
+        friend_list = user.friends
     return render_template('friend_list.html', friend_list=friend_list)
 
 @app.route('/add_friend', methods=['GET', 'POST'])
