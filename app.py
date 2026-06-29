@@ -6,7 +6,7 @@ from flask_login import LoginManager, login_user, login_required, logout_user, c
 import os
 from flask_migrate import Migrate
 from werkzeug.security import check_password_hash, generate_password_hash
-from datetime import date
+
 
 app = Flask(__name__)
 
@@ -48,6 +48,12 @@ def dashboard():
 
         # System-wide birthdays today
         birthdays_today = [friend for friend in FriendList.query.all() if friend.is_today ]
+
+        new_birthday_today = []
+        all_friends =  FriendList.query.all()
+        for friend in all_friends:
+            if friend.is_today:
+                new_birthday_today.append(friend)
 
         recent_additions = FriendList.query.order_by(FriendList.created_at.desc()).limit(10).all()
 
