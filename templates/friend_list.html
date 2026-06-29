@@ -1,47 +1,45 @@
-{% extends "base.html" %} {% block title %} Friend List {% endblock %} {% block
-content %}
+{% extends "admin-base.html" %} {% block title %} Friend List {% endblock %} {%
+block content %}
 <div class="container">
   <div class="row">
     <div class="col-sm-12 mb-3 mb-sm-0 mx-auto">
-
       <div class="card">
         <div class="card-header">
-             <!-- Header -->
-            <div class="card-header bg-white border-0 p-4">
-              <div
-                class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3"
-              >
-                <div>
-                  <h4 class="fw-bold mb-1">Friends Directory</h4>
+          <!-- Header -->
+          <div class="card-header bg-white border-0 p-4">
+            <div
+              class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3"
+            >
+              {#
+              <div>
+                <h4 class="fw-bold mb-1">Friends Directory</h4>
 
-                  <p class="text-secondary mb-0">
-                    Manage birthdays and automation activities.
-                  </p>
-                </div>
+                <p class="text-secondary mb-0">
+                  Manage birthdays and automation activities.
+                </p>
+              </div>
+              #}
+              <!-- Search -->
+              <div class="w-100 w-lg-auto">
+                <form>
+                  <div class="input-group">
+                    <span class="input-group-text bg-light border-0">
+                      <i class="bi bi-search text-secondary"></i>
+                    </span>
 
-                <!-- Search -->
-                <div class="w-100 w-lg-auto">
-                  <form>
-                    <div class="input-group">
-                      <span class="input-group-text bg-light border-0">
-                        <i class="bi bi-search text-secondary"></i>
-                      </span>
-
-                      <input
-                        type="text"
-                        class="form-control border-0 bg-light"
-                        placeholder="Search friends..."
-                      />
-                    </div>
-                  </form>
-                </div>
+                    <input
+                      type="text"
+                      class="form-control border-0 bg-light"
+                      placeholder="Search friends..."
+                    />
+                  </div>
+                </form>
               </div>
             </div>
+          </div>
         </div>
         <div class="card-body">
           <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
-           
-
             <!-- Table -->
             <div class="table-responsive">
               <table class="table align-middle mb-0">
@@ -191,7 +189,10 @@ content %}
                           </li>
 
                           <li>
-                            <a class="dropdown-item" href="/edit_friend/{{ friend.id }}">
+                            <a
+                              class="dropdown-item"
+                              href="/edit_friend/{{ friend.id }}"
+                            >
                               <i class="bi bi-pencil-square me-2"></i>
                               Edit
                             </a>
@@ -202,7 +203,10 @@ content %}
                           </li>
 
                           <li>
-                            <a class="dropdown-item text-danger" href="/delete_friend/{{ friend.id }}">
+                            <a
+                              class="dropdown-item text-danger"
+                              href="/delete_friend/{{ friend.id }}"
+                            >
                               <i class="bi bi-trash me-2"></i>
                               Delete
                             </a>
@@ -235,7 +239,6 @@ content %}
               </table>
             </div>
           </div>
-         
         </div>
       </div>
     </div>

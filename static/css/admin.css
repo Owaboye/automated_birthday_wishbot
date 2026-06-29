@@ -1,0 +1,181 @@
+ :root {
+        --sidebar-width: 260px;
+        --primary-color: #7c3aed;
+        --sidebar-bg: #111827;
+        --sidebar-hover: rgba(255, 255, 255, 0.05);
+      }
+
+      body {
+        background-color: #f3f4f6;
+        overflow-x: hidden;
+        font-family:
+          system-ui,
+          -apple-system,
+          "Segoe UI",
+          Roboto,
+          "Helvetica Neue",
+          Arial,
+          sans-serif;
+      }
+
+      /* Layout & Sidebar */
+      #wrapper {
+        display: flex;
+        width: 100%;
+        align-items: stretch;
+      }
+
+      #sidebar {
+        min-width: var(--sidebar-width);
+        max-width: var(--sidebar-width);
+        background-color: var(--sidebar-bg);
+        color: #fff;
+        min-height: 100vh;
+        transition: all 0.3s ease-in-out;
+        position: sticky;
+        top: 0;
+        z-index: 100;
+      }
+
+      #sidebar.collapsed {
+        margin-left: calc(var(--sidebar-width) * -1);
+      }
+
+      #page-content {
+        width: 100%;
+        transition: all 0.3s ease-in-out;
+      }
+
+      /* Sidebar Links */
+      .sidebar-brand {
+        padding: 1.5rem;
+        font-size: 1.25rem;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      }
+
+      .sidebar-nav {
+        padding: 1rem 0;
+        list-style: none;
+      }
+
+      .sidebar-link {
+        padding: 0.75rem 1.5rem;
+        color: #9ca3af;
+        text-decoration: none;
+        display: flex;
+        align-items: center;
+        transition: all 0.2s;
+        border-left: 3px solid transparent;
+      }
+
+      .sidebar-link i {
+        margin-right: 10px;
+        font-size: 1.1rem;
+      }
+
+      .sidebar-link:hover,
+      .sidebar-link.active {
+        color: #fff;
+        background-color: var(--sidebar-hover);
+        border-left-color: var(--primary-color);
+      }
+
+      /* Top Navbar */
+      .topbar {
+        background: #fff;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+        padding: 0.75rem 1.5rem;
+      }
+
+      .toggle-btn {
+        background: none;
+        border: none;
+        font-size: 1.5rem;
+        color: #374151;
+        cursor: pointer;
+      }
+
+      /* Modern Cards */
+      .card-modern {
+        border: none;
+        border-radius: 1rem;
+        box-shadow:
+          0 4px 6px -1px rgba(0, 0, 0, 0.05),
+          0 2px 4px -1px rgba(0, 0, 0, 0.03);
+        transition: transform 0.2s ease;
+      }
+
+      .card-modern:hover {
+        transform: translateY(-3px);
+      }
+
+      .stat-icon {
+        width: 48px;
+        height: 48px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+      }
+
+      /* Table Styles */
+      .table-custom th {
+        text-transform: uppercase;
+        font-size: 0.75rem;
+        letter-spacing: 0.05em;
+        color: #6b7280;
+        background: #f9fafb;
+        border-bottom: 1px solid #e5e7eb;
+        padding: 1rem;
+      }
+      .table-custom td {
+        vertical-align: middle;
+        padding: 1rem;
+        color: #374151;
+        border-bottom: 1px solid #f3f4f6;
+      }
+
+      /* Chat Widget */
+      .chat-body {
+        height: 350px;
+        overflow-y: auto;
+        background: #f9fafb;
+        padding: 1rem;
+      }
+
+      .chat-bubble {
+        max-width: 80%;
+        padding: 0.75rem 1rem;
+        font-size: 0.9rem;
+        margin-bottom: 1rem;
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+      }
+
+      .chat-received {
+        background: #fff;
+        border-radius: 0 1rem 1rem 1rem;
+        color: #374151;
+        border: 1px solid #e5e7eb;
+      }
+
+      .chat-sent {
+        background: var(--primary-color);
+        color: #fff;
+        border-radius: 1rem 0 1rem 1rem;
+        margin-left: auto;
+      }
+
+      /* Responsive */
+      @media (max-width: 768px) {
+        #sidebar {
+          position: fixed;
+          margin-left: calc(var(--sidebar-width) * -1);
+        }
+        #sidebar.show-mobile {
+          margin-left: 0;
+        }
+      }
